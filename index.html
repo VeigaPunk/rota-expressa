@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#160f24">
+<meta name="description" content="Rota Expressa — corrida infinita 3D do pôr do sol do Rio à noite de Nova York.">
+<title>Rota Expressa — Rio ↔ New York</title>
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game" aria-hidden="true"></canvas>
+
+<!-- ================= HUD ================= -->
+<div id="hud" class="hud" hidden>
+  <header class="hud__bar">
+    <div class="stat stat--score">
+      <span class="stat__label" data-i18n="score">Pontos</span>
+      <span class="stat__value" id="hud-score">0</span>
+    </div>
+    <div class="stat stat--dist">
+      <span class="stat__value" id="hud-dist">0 m</span>
+    </div>
+    <div class="stat stat--coin">
+      <svg class="coin-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" fill="#ffb400" stroke="#7a3e00" stroke-width="1.8"/>
+        <circle cx="12" cy="12" r="7.3" fill="#ffe169"/>
+        <path d="M12 6.6l1.5 3.2 3.5.4-2.6 2.4.7 3.5L12 14.4l-3.1 1.7.7-3.5-2.6-2.4 3.5-.4z" fill="#e07a00"/>
+      </svg>
+      <span class="stat__value" id="hud-coins">0</span>
+    </div>
+    <button id="btn-pause" class="icon-btn" type="button" data-i18n-aria="pause" aria-label="Pausar">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
+        <rect x="6" y="4.5" width="4.2" height="15" rx="1.5"/>
+        <rect x="13.8" y="4.5" width="4.2" height="15" rx="1.5"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="route-wrap">
+    <div class="hud__city route-pill" id="hud-city">
+      <span class="route-pill__city">Rio de Janeiro</span>
+      <div class="route-bar" aria-hidden="true">
+        <span class="route-bar__end">RIO</span>
+        <span class="route-bar__track"><i class="route-bar__dot" id="route-dot"></i></span>
+        <span class="route-bar__end">NYC</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="powers" id="hud-powers"></div>
+
+  <div class="combo" id="hud-combo" hidden>
+    <strong id="hud-combo-x">x2</strong>
+    <span data-i18n="combo">Combo</span>
+  </div>
+  <div class="bonus-pop" id="bonus-pop" hidden aria-hidden="true"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</div>
+<div id="fx-flash" data-kind="near" aria-hidden="true"></div>
+
+<!-- ================= INÍCIO ================= -->
+<section class="screen screen--start" id="screen-start">
+  <div class="screen__top">
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" data-setlang="pt" class="is-on">PT</button>
+      <button type="button" data-setlang="en">EN</button>
+    </div>
+    <button id="btn-sound" class="icon-btn" type="button" data-i18n-aria="sound" aria-label="Som">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="currentColor"/>
+        <path class="wave" d="M15.4 9.4a3.7 3.7 0 0 1 0 5.2"/>
+        <path class="wave" d="M18 7a7 7 0 0 1 0 10"/>
+        <path class="slash" d="M5 19 19 5"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="start__hero">
+    <div class="route-eyebrow">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+      <span data-i18n="eyebrow">Rio → Nova York → Rio</span>
+    </div>
+    <h1 class="logo" aria-label="Rota Expressa">
+      <span class="logo__l1">Rota</span>
+      <span class="logo__l2">Expressa</span>
+    </h1>
+    <div class="logo-badge" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="62" height="62">
+        <circle cx="32" cy="32" r="30" fill="#ffd23f" stroke="#160f24" stroke-width="4"/>
+        <path d="M14 33h8M12 38h10M42 33h8M42 38h10" stroke="#160f24" stroke-width="3" stroke-linecap="round"/>
+        <path d="M32 17l14 8v15l-14 8-14-8V25z" fill="#ff6b1a" stroke="#160f24" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M18 25l14 8 14-8M32 33v15" fill="none" stroke="#160f24" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="start__dock">
+    <p class="tagline" data-i18n="tagline">Do pôr do sol do Rio à noite de Nova York: deslize, pule, role e entregue sem parar.</p>
+
+    <button id="btn-play" class="btn btn--primary btn--play" type="button">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 4.8v14.4c0 .8.9 1.3 1.6.8l10.8-7.2c.6-.4.6-1.2 0-1.6L8.6 4c-.7-.5-1.6 0-1.6.8z" fill="currentColor"/></svg>
+      <span data-i18n="play">Correr</span>
+    </button>
+
+    <div class="start__stats">
+      <div class="pill">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z" fill="#ffd23f"/><path d="M12 14v5M8.5 20h7" stroke="#ffd23f" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span data-i18n="best">Recorde</span>
+        <strong id="start-best">0</strong>
+      </div>
+      <div class="pill pill--coin">
+        <svg class="coin-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffb400"/><circle cx="12" cy="12" r="7" fill="#ffe169"/><circle cx="12" cy="12" r="3" fill="#e07a00"/></svg>
+        <span data-i18n="coins">Moedas</span>
+        <strong id="start-coins">0</strong>
+      </div>
+      <button id="btn-shop" class="btn btn--ghost btn--shop" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3.5 14a8.5 8.5 0 0 1 17 0v3H12l-3-3.5H3.5V14z" fill="currentColor"/><rect x="3" y="17" width="17.5" height="2.6" rx="1.3" fill="currentColor"/></svg>
+        <span data-i18n="characters">Personagens</span>
+      </button>
+    </div>
+
+    <div class="gestures" aria-hidden="true">
+      <span class="gesture"><b>← →</b> <i data-i18n="g_move">Trocar</i></span>
+      <span class="gesture"><b>↑</b> <i data-i18n="g_jump">Pular</i></span>
+      <span class="gesture"><b>↓</b> <i data-i18n="g_roll">Rolar</i></span>
+    </div>
+
+    <div class="missions">
+      <h2 class="missions__title" data-i18n="missions">Missões</h2>
+      <ul class="missions__list" id="mission-list"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PERSONAGENS ================= -->
+<section class="screen screen--shop" id="screen-shop" hidden>
+  <div class="screen__top">
+    <button id="btn-shop-back" class="btn btn--back" type="button">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      <span data-i18n="back">Voltar</span>
+    </button>
+    <div class="pill pill--coin pill--solid">
+      <svg class="coin-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffb400"/><circle cx="12" cy="12" r="7" fill="#ffe169"/><circle cx="12" cy="12" r="3" fill="#e07a00"/></svg>
+      <strong id="shop-coins">0</strong>
+    </div>
+  </div>
+  <h2 class="screen__title" data-i18n="characters">Personagens</h2>
+  <p class="screen__hint" data-i18n="shopHint">Cada entregador tem um bônus próprio. Compre com as moedas das corridas.</p>
+  <ul class="shop__list" id="shop-list"></ul>
+</section>
+
+<!-- ================= PAUSA ================= -->
+<section class="screen screen--pause" id="screen-pause" hidden>
+  <div class="panel">
+    <span class="panel__kicker" data-i18n="eyebrow">Rio → Nova York → Rio</span>
+    <h2 class="screen__title" data-i18n="paused">Pausa</h2>
+    <p class="screen__hint" data-i18n="pauseHint">A cidade espera. Alongue o polegar.</p>
+    <button id="btn-resume" class="btn btn--primary" type="button">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4.8v14.4c0 .8.9 1.3 1.6.8l10.8-7.2c.6-.4.6-1.2 0-1.6L8.6 4c-.7-.5-1.6 0-1.6.8z" fill="currentColor"/></svg>
+      <span data-i18n="resume">Continuar</span>
+    </button>
+    <button id="btn-restart" class="btn btn--ghost" type="button" data-i18n="restart">Recomeçar</button>
+    <button id="btn-home" class="btn btn--plain" type="button" data-i18n="home">Início</button>
+    <div class="lang lang--panel" role="group" aria-label="Idioma / Language">
+      <button type="button" data-setlang="pt">PT</button>
+      <button type="button" data-setlang="en">EN</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FIM ================= -->
+<section class="screen screen--over" id="screen-over" hidden>
+  <div class="panel panel--over">
+    <div class="panel__topbar">
+      <p class="eyebrow" id="over-eyebrow">Fim da linha</p>
+      <div class="lang lang--mini" role="group" aria-label="Idioma / Language">
+        <button type="button" data-setlang="pt">PT</button>
+        <button type="button" data-setlang="en">EN</button>
+      </div>
+    </div>
+    <h2 class="screen__title screen__title--big" id="over-title" data-i18n="gameover">Fim da linha</h2>
+    <div class="result">
+      <div><span data-i18n="score">Pontos</span><strong id="over-score">0</strong></div>
+      <div><span data-i18n="distance">Distância</span><strong id="over-dist">0 m</strong></div>
+      <div><span class="result__label"><i class="dot-coin"></i><span data-i18n="coins">Moedas</span></span><strong id="over-coins">0</strong></div>
+      <div><span data-i18n="best">Recorde</span><strong id="over-best">0</strong></div>
+    </div>
+    <button id="btn-again" class="btn btn--primary" type="button">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4.8v14.4c0 .8.9 1.3 1.6.8l10.8-7.2c.6-.4.6-1.2 0-1.6L8.6 4c-.7-.5-1.6 0-1.6.8z" fill="currentColor"/></svg>
+      <span data-i18n="playAgain">Correr de novo</span>
+    </button>
+    <button id="btn-over-home" class="btn btn--plain" type="button" data-i18n="home">Início</button>
+  </div>
+</section>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three-0.160.0/three.module.js"
+  }
+}
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
