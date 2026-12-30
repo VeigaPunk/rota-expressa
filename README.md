@@ -4,7 +4,7 @@ Corrida infinita em 3D: um entregador atravessa o pôr do sol do Rio e a noite d
 
 Grátis, sem anúncios, sem conta e sem internet. Em português e inglês.
 
-**[Baixar o APK](https://github.com/VeigaPunk/rota-expressa/releases/latest)** (Android 8 ou mais novo). Abra o arquivo no celular e permita instalar desta fonte.
+**[Instalar com um toque](https://github.com/VeigaPunk/rota-expressa/raw/downloads/rota-expressa.apk)** (Android 8 ou mais novo). Toque no link pelo celular, abra o arquivo baixado e permita instalar desta fonte. Todas as versões ficam em [Releases](https://github.com/VeigaPunk/rota-expressa/releases/latest).
 
 *A 3D endless runner: a courier crosses a Rio sunset and a New York night along the tracks. Swipe to switch lanes, jump and roll, collect coins, finish missions and unlock couriers. Free, with no ads, no account and no network. In Portuguese and English. Download the APK from the link above (Android 8 or newer).*
 
